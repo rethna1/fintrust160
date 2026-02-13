@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinTrust SIP Reminder</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f4f6f8;
+  margin:0;
+  padding:20px;
+}
+
+.container{
+  max-width:450px;
+  margin:auto;
+  background:#fff;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+h2{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+input{
+  width:100%;
+  height:44px;
+  margin-bottom:12px;
+  padding:8px;
+  font-size:16px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+button{
+  width:100%;
+  height:45px;
+  border:none;
+  border-radius:8px;
+  font-size:16px;
+  margin-top:10px;
+  cursor:pointer;
+}
+
+.generate{
+  background:#0aa06e;
+  color:white;
+}
+
+.whatsapp{
+  background:#25D366;
+  color:white;
+}
+
+.reset{
+  background:#ccc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>FinTrust SIP Auto Reminder</h2>
+
+<input type="text" id="name" placeholder="Investor Name" required>
+<input type="email" id="email" placeholder="Investor Email" required>
+<input type="text" id="mobile" placeholder="Investor WhatsApp (91XXXXXXXXXX)" required>
+<input type="number" id="amount" placeholder="Monthly SIP Amount" required>
+<input type="date" id="sipDate" required>
+
+<button class="generate" onclick="generateReminder()">Generate Calendar Reminder</button>
+<button class="whatsapp" onclick="sendWhatsApp()">Send WhatsApp Reminder</button>
+<button class="reset" onclick="resetForm()">Reset</button>
+
+</div>
+
+<script>
+
+const rupee = "\u20B9";
+
+function generateReminder(){
+
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const amount = document.getElementById("amount").value.trim();
+  const sipDateInput = document.getElementById("sipDate").value;
+
+  if(!name || !email || !amount || !sipDateInput){
+    alert("Please fill all fields");
+    return;
+  }
+
+  const selectedDate = new Date(sipDateInput);
+
+  const year = selectedDate.getFullYear();
+  const month = ("0" + (selectedDate.getMonth()+1)).slice(-2);
+  const day = ("0" + selectedDate.getDate()).slice(-2);
+
+  const startDate = year + month + day;
+
+  const title = "SIP Reminder - " + rupee + amount;
+
+  const details =
+  "Dear " + name + ",%0D%0A%0D%0A" +
+  "This is your monthly SIP reminder of " + rupee + amount + ".%0D%0A%0D%0A" +
+  "Advisor:%0D%0AFinTrust MF Distribution%0D%0A" +
+  "Delta Tower Complex, Ground floor,%0D%0AThana, Kannur-670012%0D%0A" +
+  "Mob: 8590858767";
+
+  const calendarUrl =
+    "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+    "&text=" + encodeURIComponent(title) +
+    "&details=" + details +
+    "&dates=" + startDate + "T090000/" + startDate + "T100000" +
+    "&recur=RRULE:FREQ=MONTHLY" +
+    "&add=" + encodeURIComponent(email) +
+    "&trp=false";
+
+  window.open(calendarUrl, "_blank");
+}
+
+function sendWhatsApp(){
+
+  const name = document.getElementById("name").value.trim();
+  const mobile = document.getElementById("mobile").value.trim();
+  const amount = document.getElementById("amount").value.trim();
+  const sipDate = document.getElementById("sipDate").value;
+
+  if(!name || !mobile || !amount || !sipDate){
+    alert("Please fill all fields");
+    return;
+  }
+
+  const message =
+  "Dear " + name + ",%0A%0A" +
+  "Reminder: Your SIP of " + rupee + amount +
+  " is due on " + sipDate + ".%0A%0A" +
+  "FinTrust MF Distribution%0A" +
+  "Delta Tower Complex, Ground floor,%0A" +
+  "Thana, Kannur-670012%0A" +
+  "Mob: 8590858767";
+
+  const whatsappUrl = "https://wa.me/" + mobile + "?text=" + message;
+
+  window.open(whatsappUrl, "_blank");
+}
+
+function resetForm(){
+  document.getElementById("name").value="";
+  document.getElementById("email").value="";
+  document.getElementById("mobile").value="";
+  document.getElementById("amount").value="";
+  document.getElementById("sipDate").value="";
+}
+
+</script>
+
+</body>
+</html>
